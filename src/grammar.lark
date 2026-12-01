@@ -1,0 +1,39 @@
+// Грамматика учебного конфигурационного языка (вариант 14) для Lark.
+// Файл: объявления констант, затем одно значение - сама конфигурация.
+
+start: global_decl* value
+
+// Объявление константы на этапе трансляции: global имя = значение
+global_decl: GLOBAL NAME "=" value
+
+?value: number
+      | string
+      | constant
+      | array
+      | table
+
+number: NUMBER
+string: STRING
+constant: CONSTANT
+
+// Массив: ({ значение, значение, ... })
+array: "({" (value ("," value)*)? "})"
+
+// Словарь: table([ имя = значение, ... ]), запятая после пары
+table: "table([" (pair ("," pair)* ","?)? "])"
+pair: NAME "=" value
+
+GLOBAL: /global(?![a-zA-Z0-9])/
+NAME: /[a-zA-Z][a-zA-Z0-9]*/
+NUMBER: /\d*\.\d+/
+STRING: /"[^"]*"/
+CONSTANT: /\$[a-zA-Z][a-zA-Z0-9]*\$/
+
+// Комментарии: || до конца строки и /# ... #/ на несколько строк
+COMMENT: /\|\|[^\n]*/
+MULTILINE_COMMENT: /\/#[\s\S]*?#\//
+
+%import common.WS
+%ignore WS
+%ignore COMMENT
+%ignore MULTILINE_COMMENT
